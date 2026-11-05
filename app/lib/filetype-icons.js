@@ -1,6 +1,8 @@
 // These values actually correspond to material-icons filenames
 
 export default {
+  spk: 'inventory_2',
+  archive: 'archive',
   image: 'image',
   video: 'local_movies',
   audio: 'music_note',

@@ -1,4 +1,7 @@
 export default {
+  spk: 'spk',
+  zip: 'archive',
+  tar: 'archive',
   png: 'image',
   jpg: 'image',
   jpeg: 'image',

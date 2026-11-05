@@ -131,6 +131,7 @@ export default class File {
   }
 
   get type() {
+    if (/\.tar\.gz$/i.test(this.name)) return 'archive';
     return filetypes[this.extension.toLowerCase()] || filetypes.defaultType;
   }
 

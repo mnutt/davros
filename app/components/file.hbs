@@ -89,6 +89,10 @@
       <Files::TypeMarkdown @model={{this.model}} />
     {{else if (eq this.model.type "pdf")}}
       <Files::TypePdf @model={{this.model}} />
+    {{else if (eq this.model.type "spk")}}
+      <Files::TypeSpk @model={{this.model}} />
+    {{else if (eq this.model.type "archive")}}
+      <Files::TypeArchive @model={{this.model}} />
     {{else if (eq this.model.type "video")}}
       <Files::TypeVideo @model={{this.model}} />
     {{else}}
