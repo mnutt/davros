@@ -7,16 +7,20 @@
 </div>
 
 <form {{on "submit" this.create}}>
-  <input name="directory-name" type="text" aria-label="name" label="Name" class="form-input my-4" placeholder="Name" value={{this.directoryName}} {{on "change" this.onChange}} {{on "keyup" this.onChange}} />
+  <input name="directory-name" type="text" aria-label="name" label="Name" class="form-input my-4" placeholder="Name" value={{this.directoryName}} {{on "change" this.onChange}} {{on "keyup" this.onChange}} {{on-insert this.focus}} />
   {{#if this.validationError}}
     <p class="text-red-500 font-sm" >{{this.validationError}}</p>
+  {{/if}}
+
+  {{#if this.createError}}
+    <p class="text-red-500" role="alert">{{this.createError}}</p>
   {{/if}}
 
   <div class="form-actions flex">
     <span class="flex-1"></span>
     <button type="button" class="pr-4" {{on "click" this.close}}>Cancel</button>
-    <button type="submit" class="button-primary" disabled={{false}}>
-      Create
+    <button type="submit" class="button-primary" disabled={{this.creating}}>
+      {{if this.creating "Creating…" "Create"}}
     </button>
   </div>
 </form>

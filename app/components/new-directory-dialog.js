@@ -5,6 +5,8 @@ import { action } from '@ember/object';
 export default class NewDirectoryDialog extends Component {
   @tracked directoryName = '';
   @tracked validationError = null;
+  @tracked creating = false;
+  @tracked createError = null;
 
   directoryValidation = [
     {
@@ -37,13 +39,23 @@ export default class NewDirectoryDialog extends Component {
   close() {
     this.directoryName = '';
     this.validationError = null;
+    this.createError = null;
     this.args.onClose();
   }
 
   @action
-  create(event) {
+  async create(event) {
     event.preventDefault();
-
-    this.args.onCreate(this.directoryName).then(() => this.close());
+    if (this.creating) return;
+    this.creating = true;
+    this.createError = null;
+    try {
+      await this.args.onCreate(this.directoryName);
+      this.close();
+    } catch (error) {
+      this.createError = error.message || 'Could not create directory. Please try again.';
+    } finally {
+      this.creating = false;
+    }
   }
 }

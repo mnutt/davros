@@ -1,4 +1,4 @@
-import { click, render, waitFor } from '@ember/test-helpers';
+import { click, fillIn, render, waitFor } from '@ember/test-helpers';
 import { precompileTemplate } from '@ember/template-compilation';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
@@ -79,4 +79,43 @@ module('Integration | Component | directory demo files', function (hooks) {
     assert.dom('.file-list').includesText('uploaded.txt');
   });
 
+  test('creating a directory dismisses the cold state without a WebSocket notification', async function (assert) {
+    const controller = this.owner.lookup('controller:files');
+    controller.model = this.model;
+    this.set('createDirectory', controller.newDirectory);
+    window.fetch = async (url, options) => {
+      assert.strictEqual(url, '/dav/New%20folder');
+      assert.strictEqual(options.method, 'MKCOL');
+      return new Response(null, { status: 201 });
+    };
+    this.model.reload = async () => {
+      this.model.files = [new File({ path: 'New folder', isDirectory: true, mtime: new Date() })];
+    };
+    await render(template);
+    await click('[aria-label="New directory"]');
+    await fillIn('input[name="directory-name"]', 'New folder');
+    await click('.form-actions button[type="submit"]');
+    await waitFor('.file-list .filename');
+    assert.dom('.empty-notice').doesNotExist();
+    assert.dom('.file-list').includesText('New folder');
+    assert.dom('input[name="directory-name"]').doesNotExist();
+  });
+
+  test('a failed directory creation keeps the dialog open and can be retried', async function (assert) {
+    const controller = this.owner.lookup('controller:files');
+    controller.model = this.model;
+    this.set('createDirectory', controller.newDirectory);
+    let requests = 0;
+    window.fetch = async () => new Response(null, { status: ++requests === 1 ? 403 : 201 });
+    this.model.reload = async () => {};
+    await render(template);
+    await click('[aria-label="New directory"]');
+    await fillIn('input[name="directory-name"]', 'folder');
+    await click('.form-actions button[type="submit"]');
+    assert.dom('[role="alert"]').includesText('Could not create directory (403)');
+    assert.dom('input[name="directory-name"]').hasValue('folder');
+    await click('.form-actions button[type="submit"]');
+    assert.dom('input[name="directory-name"]').doesNotExist();
+    assert.strictEqual(requests, 2);
+  });
 });

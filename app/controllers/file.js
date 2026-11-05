@@ -46,14 +46,14 @@ export default class FileController extends Controller {
   });
 
   @action
-  newDirectory(dirname) {
+  async newDirectory(dirname) {
     const { model } = this;
 
-    const fullPath = [model.rawPath, encodeURIComponent(dirname)].join('/');
+    const fullPath = [model.rawPath.replace(/\/$/, ''), encodeURIComponent(dirname)].join('/');
 
-    return fetch(fullPath, { method: 'MKCOL' }).then(() => {
-      return File.load(model.path);
-    });
+    const response = await fetch(fullPath, { method: 'MKCOL' });
+    if (!response.ok) throw new Error(`Could not create directory (${response.status}).`);
+    await model.reload();
   }
 
   @action
