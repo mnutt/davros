@@ -13,6 +13,8 @@ export default class DirectoryComponent extends FileComponent {
   @tracked isSelecting;
   @tracked slideshowActive = false;
   @tracked slideshowIndex = 0;
+  @tracked seedingDemoFiles = false;
+  @tracked seedError = null;
   selectedFiles = trackedSet();
 
   @service permissions;
@@ -90,6 +92,33 @@ export default class DirectoryComponent extends FileComponent {
 
   get isRoot() {
     return this.model.path === '';
+  }
+
+  @action
+  async seedDemoFiles(event) {
+    event.preventDefault();
+    if (!this.canEdit || !this.isRoot || this.seedingDemoFiles) return;
+    this.seedingDemoFiles = true;
+    this.seedError = null;
+    const model = this.model;
+    try {
+      const response = await fetch('/api/seed-demo-files', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+      if (!response.ok) {
+        if (response.status === 409) {
+          await model.reload();
+          throw new Error('Demo files require an empty root directory.');
+        }
+        throw new Error('Could not seed demo files. Please try again.');
+      }
+      await model.reload();
+    } catch (error) {
+      this.seedError = error.message;
+    } finally {
+      this.seedingDemoFiles = false;
+    }
   }
 
   @action

@@ -21,6 +21,7 @@ var fileUpload = require('./api/file-upload');
 var downloadDirectory = require('./api/download-directory');
 var previewDocument = require('./api/preview-document');
 var inspectionPreview = require('./inspection-preview');
+var seedDemoFiles = require('./api/seed-demo-files');
 
 module.exports = function (app, options) {
   var root = path.resolve(process.env.STORAGE_PATH || __dirname + '/../data');
@@ -42,6 +43,7 @@ module.exports = function (app, options) {
   app.use('/ocs/v1.php/cloud/capabilities', capabilities.ocs);
 
   app.use('/api/upload', fileUpload(davServer));
+  app.post('/api/seed-demo-files', seedDemoFiles(root, path.resolve(__dirname, '../sample-files')));
   app.use('/api/thumbnail', thumbnail(davServer));
   app.get('/api/archive', downloadDirectory(root));
   app.get('/api/preview-document', previewDocument(root));

@@ -6,11 +6,7 @@
 #
 cd /opt/app
 
-# Add some sample files if the grain is empty
-if [ ! -d "$STORAGE_PATH" ]; then
-  mkdir -p $STORAGE_PATH
-  cp -r sample-files/* $STORAGE_PATH/
-fi
+mkdir -p "$STORAGE_PATH"
 
 mkdir -p $CONFIG_PATH
 mkdir -p $TEMP_STORAGE_PATH

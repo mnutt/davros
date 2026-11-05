@@ -76,9 +76,29 @@
     @onClick={{this.onFileClick}}
   />
 {{else}}
-  <div class="empty-notice p-6">
-    This directory is empty. You can <a href="#" {{on "click" this.chooseUpload}}>upload some files</a> or just drag them in.
+  <div class="empty-notice p-6 {{if this.isRoot 'flex-1 flex flex-col items-center justify-center text-center'}}">
+    {{#if this.canEdit}}
+      {{#if this.isRoot}}
+        <DropFilesIllustration />
+        {{#if this.seedingDemoFiles}}
+          <p role="status">Seeding demo files…</p>
+        {{else}}
+          <p class="max-w-md text-gray-600 leading-relaxed">
+            Begin by dropping some files here or
+            <a class="underline underline-offset-4 text-blue-700 hover:text-blue-900" href="#" {{on "click" this.seedDemoFiles}}>seed some demo files</a>.
+          </p>
+        {{/if}}
+      {{else}}
+        This directory is empty. You can <a href="#" {{on "click" this.chooseUpload}}>upload some files</a> or just drag them in.
+      {{/if}}
+    {{else}}
+      This directory is empty.
+    {{/if}}
   </div>
+{{/if}}
+
+{{#if this.seedError}}
+  <p class="p-6 text-red-700" role="alert">{{this.seedError}}</p>
 {{/if}}
 
 <ModalContent class="rounded-sm shadow-sm border inset-6 fixed md:max-w-full"
