@@ -1,3 +1,11 @@
+# 0.33.5
+
+- Preview Sandstorm app package (.spk) manifests, including app descriptions, icons, screenshots, and package details
+- Automatically list the contents of .zip, .tar, and .tar.gz archives without extracting their files
+- Cache app package and archive previews; show cached app manifests automatically and offer a "Preview App Manifest" button for uncached packages
+- Add distinct icons for app packages and archives
+- Upgrade the bundled davros-preview tools to 0.5.0
+
 # 0.33.4
 
 - Fix Sandstorm packaging by removing the obsolete document preview worker requirement
