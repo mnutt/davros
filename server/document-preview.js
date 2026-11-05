@@ -7,7 +7,7 @@ const { pipeline } = require('node:stream/promises');
 
 const MAX_OUTPUT = 128 * 1024 * 1024;
 const MAX_CACHE = 256 * 1024 * 1024;
-const CACHE_VERSION = 'davros-preview-0.4.0';
+const CACHE_VERSION = 'davros-office-preview-0.5.0';
 
 function previewError(message, status = 422) {
   return Object.assign(new Error(message), { status });
@@ -74,7 +74,7 @@ function createPreviewService({
     }
     const command = converterCommand
       ? converterCommand(kind, input, partial)
-      : [path.join(nativeDir, 'davros-preview'), input, partial];
+      : [path.join(nativeDir, 'davros-office-preview'), input, partial];
     const child = spawn(command[0], command.slice(1), {
       stdio: ['ignore', 'ignore', 'pipe'],
       env: {

@@ -43,8 +43,8 @@ fit all columns at their natural size, retaining vertical pagination instead of
 splitting columns across pages or applying print-to-fit scaling.
 
 `yarn fetch:native-preview` downloads the Linux amd64
-[davros-preview v0.4.0 release](https://github.com/mnutt/davros-preview/releases/tag/v0.4.0),
-verifies its pinned SHA-256, and installs the binary, fonts, and licenses under
+[davros-preview v0.5.0 release](https://github.com/mnutt/davros-preview/releases/tag/v0.5.0),
+verifies its pinned SHA-256, and installs all three binaries, fonts, and licenses under
 `output/native-preview`.
 
 ## Sandstorm Development
