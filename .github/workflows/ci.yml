@@ -83,7 +83,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/litmus
-          key: ${{ runner.os }}-litmus
+          key: ${{ runner.os }}-${{ runner.arch }}-litmus-0.13-gnu17-v2
 
       - name: Build litmus
         if: steps.cache-litmus.outputs.cache-hit != 'true'
@@ -94,7 +94,10 @@ jobs:
           tar -zxf litmus-0.13.tar.gz
           cd litmus-0.13
           sed -i -e "s/T(propfind_invalid2),//g" src/props.c
-          ./configure && make
+          # Bundled neon uses undeclared functions in its configure probes.
+          # GCC 14+ makes those errors; GCC 15+ also defaults to C23.
+          CFLAGS="-O2 -std=gnu17 -Wno-error=implicit-function-declaration" ./configure
+          make
 
       - name: Test WebDAV (allow)
         run: |
