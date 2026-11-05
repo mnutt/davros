@@ -1,3 +1,10 @@
+# 0.33.6
+
+- Start new grains empty, with an illustrated welcome prompt and an optional "seed some demo files" link
+- Refresh the file listing immediately after creating a directory
+- Focus the directory name input when opening the new directory dialog, and show creation errors with the option to retry
+- Restore hover tooltips on topbar buttons and improve their accessibility labels
+
 # 0.33.5
 
 - Preview Sandstorm app package (.spk) manifests, including app descriptions, icons, screenshots, and package details
