@@ -1,5 +1,4 @@
 var Fs = require('fs');
-var Async = require('asyncjs');
 var Path = require('path');
 var Crypto = require('crypto');
 
@@ -29,7 +28,7 @@ function notifyDirectoryFromRequestUrl(url) {
   apiWs.notify(directory);
 }
 
-var Directory = (module.exports = jsDAV_FSExt_Directory.extend(jsDAV_iFile, Etag, PropHandlers, {
+module.exports = jsDAV_FSExt_Directory.extend(jsDAV_iFile, Etag, PropHandlers, {
   propHandlers: {
     '{http://owncloud.org/ns}id': function (prop, next) {
       return Fs.stat(this.path, function (err, stat) {
@@ -67,47 +66,6 @@ var Directory = (module.exports = jsDAV_FSExt_Directory.extend(jsDAV_iFile, Etag
 
   isChunked: function (name) {
     return name.match(this.chunkMatch);
-  },
-
-  /**
-   * Returns a specific child node, referenced by its name
-   *
-   * @param {String} name
-   * @throws Sabre_DAV_Exception_FileNotFound
-   * @return Sabre_DAV_INode
-   */
-  getChild: function (name, cbfsgetchild) {
-    var path = Path.join(this.path, name);
-
-    Fs.stat(path, function (err, stat) {
-      if (err || typeof stat == 'undefined') {
-        return cbfsgetchild(
-          new Exc.FileNotFound('File with name ' + path + ' could not be located')
-        );
-      }
-      cbfsgetchild(null, stat.isDirectory() ? Directory.new(path) : File.new(path));
-    });
-  },
-
-  /**
-   * Returns an array with all the child nodes
-   *
-   * @return jsDAV_iNode[]
-   */
-  getChildren: function (cbfsgetchildren) {
-    var nodes = [];
-    Async.readdir(this.path)
-      .stat()
-      .filter(function (file) {
-        return file.name !== File.PROPS_DIR && file.name !== '.gitkeep';
-      })
-      .each(function (file, cbnextdirch) {
-        nodes.push(file.stat.isDirectory() ? Directory.new(file.path) : File.new(file.path));
-        cbnextdirch();
-      })
-      .end(function () {
-        cbfsgetchildren(null, nodes);
-      });
   },
 
   /**
@@ -311,4 +269,4 @@ var Directory = (module.exports = jsDAV_FSExt_Directory.extend(jsDAV_iFile, Etag
         }
       });
   },
-}));
+});

@@ -2,89 +2,40 @@
 
 const Fs = require('fs');
 const Path = require('path');
-const jsDAV_FSExt_Tree = require('jsDAV/lib/DAV/backends/fsext/tree');
-const jsDAV_FSExt_Directory = require('jsDAV/lib/DAV/backends/fsext/directory');
-const jsDAV_FSExt_File = require('jsDAV/lib/DAV/backends/fsext/file');
-const File = require('../file');
-const Directory = require('./directory');
-const Util = require('jsDAV/lib/shared/util');
+const { promisify } = require('util');
+const Tree = require('../tree');
+const Collection = require('jsDAV/lib/DAV/interfaces/iCollection');
+const contained = require('jsDAV/lib/DAV/backends/fs/contained');
 const Exc = require('jsDAV/lib/shared/exceptions');
 const apiWs = require('../../../api-ws');
 
-module.exports = jsDAV_FSExt_Tree.extend({
-  /**
-   * Returns a new node for the given path
-   *
-   * @param {String} path
-   * @return void
-   */
-  getNodeForPath: function (path, cbfstree) {
-    const realPath = this.getRealPath(path);
-    const nicePath = this.stripSandbox(realPath);
+module.exports = Tree.extend({
+  directoryType: require('./directory'),
 
-    if (path.startsWith('dav')) {
-      // we might be trying to move out of this tree and into the /dav tree, allow it through
-      const trimmedPath = path.slice('dav'.length).replace(/^\//, '');
-      const trimmedRealPath = this.fileTree.getRealPath(trimmedPath);
-
-      // Check that destination is a place we are allowed to put a file
-      if (!this.fileTree.insideSandbox(trimmedRealPath)) {
-        return cbfstree(new Exc.Forbidden('You are not allowed to access ' + nicePath));
-      }
-
-      return this.fileTree.getNodeForPath(trimmedPath, cbfstree);
+  getNodeForPath(path, callback) {
+    if (path === 'dav' || path.startsWith('dav/')) {
+      return this.fileTree.getNodeForPath(path.slice(4), callback);
     }
-
-    if (!this.insideSandbox(realPath))
-      return cbfstree(new Exc.Forbidden('You are not allowed to access ' + nicePath));
-
-    Fs.stat(realPath, function (err, stat) {
-      if (!Util.empty(err))
-        return cbfstree(new Exc.FileNotFound('File at location ' + nicePath + ' not found'));
-
-      cbfstree(null, stat.isDirectory() ? Directory.new(realPath) : File.new(realPath));
-    });
+    return Tree.getNodeForPath.call(this, path, callback);
   },
 
-  /**
-   * Moves a completed upload from .file to its real location
-   *
-   * This is tricky because the source is in the uploadsTree while the destination is
-   * in the regular tree. We have to fake out
-   */
-  move: async function (source, destination, cbfsmove) {
-    source = this.getRealPath(source);
-    destination = this.fileTree.getRealPath(destination.replace(/^dav\//, ''));
-
-    const destinationDir = Path.dirname(this.fileTree.stripSandbox(destination)).replace(/^\//, '');
-
-    if (!this.fileTree.insideSandbox(destination)) {
-      return cbfsmove(
-        new Exc.Forbidden(
-          'You are not allowed to move to ' + this.fileTree.stripSandbox(destination)
-        )
-      );
+  move(source, destination, callback) {
+    if (!source.startsWith('uploads/') || !destination.startsWith('dav/')) {
+      return callback(new Exc.Forbidden('Invalid upload move'));
     }
-
-    Fs.stat(source, function (err, stat) {
-      if (!Util.empty(err))
-        return cbfsmove(new Exc.FileNotFound('File at location ' + source + ' not found'));
-
-      var isDir = stat.isDirectory();
-      var node = isDir ? jsDAV_FSExt_Directory.new(source) : jsDAV_FSExt_File.new(source);
-      node.getResourceData(function (err, data) {
-        if (err) return cbfsmove(err, source, destination);
-
-        Fs.rename(source, destination, function (err) {
-          if (err) return cbfsmove(err, source, destination);
-
-          node = isDir ? jsDAV_FSExt_Directory.new(destination) : jsDAV_FSExt_File.new(destination);
-          node.putResourceData(data, function (err) {
-            cbfsmove(err, source, destination);
-            apiWs.notify(destinationDir);
-          });
-        });
-      });
-    });
+    const from = this.getRealPath(source);
+    const to = this.fileTree.getRealPath(destination.slice(4));
+    const uploadRoot = this.getRealPath('uploads');
+    const publish = async () => {
+      await contained(uploadRoot, from);
+      await contained(this.fileTree.basePath, to, true);
+      const node = await promisify(this.lookupFilesystemNode).call(this, from);
+      const data = await promisify(node.getResourceData).call(node);
+      await promisify(Fs.rename)(from, to);
+      const target = this.fileTree.createNode(to, node.hasFeature(Collection));
+      await promisify(target.putResourceData).call(target, data);
+      apiWs.notify(Path.posix.dirname('/' + destination.slice(4)));
+    };
+    publish().then(() => callback(null, from, to), callback);
   },
 });

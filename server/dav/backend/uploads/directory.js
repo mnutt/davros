@@ -1,55 +1,10 @@
 var Fs = require('fs');
 var Fse = require('fs-extra');
-var Async = require('asyncjs');
 var Path = require('path');
 
 var DavDirectory = require('../directory');
-var File = require('../file');
-var Exc = require('jsDAV/lib/shared/exceptions');
 
-var Directory = (module.exports = DavDirectory.extend({
-  /**
-   * Returns a specific child node, referenced by its name
-   *
-   * @param {String} name
-   * @throws Sabre_DAV_Exception_FileNotFound
-   * @return Sabre_DAV_INode
-   */
-  getChild: function (name, cbfsgetchild) {
-    var path = Path.join(this.path, name);
-
-    Fs.stat(path, function (err, stat) {
-      if (err || typeof stat == 'undefined') {
-        return cbfsgetchild(
-          new Exc.FileNotFound('File with name ' + path + ' could not be located')
-        );
-      }
-      cbfsgetchild(null, stat.isDirectory() ? Directory.new(path) : File.new(path));
-    });
-  },
-
-  /**
-   * Returns an array with all the child nodes
-   *
-   * @return jsDAV_iNode[]
-   */
-  getChildren: function (cbfsgetchildren) {
-    var nodes = [];
-
-    Async.readdir(this.path)
-      .stat()
-      .filter(function (file) {
-        return file.name !== File.PROPS_DIR && file.name !== '.gitkeep';
-      })
-      .each(function (file, cbnextdirch) {
-        nodes.push(file.stat.isDirectory() ? Directory.new(file.path) : File.new(file.path));
-        cbnextdirch();
-      })
-      .end(function () {
-        cbfsgetchildren(null, nodes);
-      });
-  },
-
+module.exports = DavDirectory.extend({
   /**
    * Creates a new file in the directory whilst writing to a stream instead of
    * from Buffer objects that reside in memory.
@@ -82,4 +37,4 @@ var Directory = (module.exports = DavDirectory.extend({
 
     handler.getRequestBody(enc, stream, false, () => {});
   },
-}));
+});
