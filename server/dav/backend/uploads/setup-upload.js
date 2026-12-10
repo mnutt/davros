@@ -1,6 +1,10 @@
 var Fs = require('fs');
 var Fsp = Fs.promises;
-var Crypto = require('crypto');
+const path = require('node:path');
+const { promisify } = require('node:util');
+const { createHash } = require('node:crypto');
+const { BadRequest } = require('jsDAV/lib/shared/exceptions');
+const { moveRequest, withDirectory } = require('./session');
 
 var jsDAV_ServerPlugin = require('jsDAV/lib/DAV/plugin');
 
@@ -14,47 +18,36 @@ module.exports = jsDAV_ServerPlugin.extend({
     handler.addEventListener('afterBind', this.afterBindHandler.bind(this));
   },
 
-  beforeMethodHandler: async function (e, method, uri) {
-    if (method === 'MOVE' && uri.startsWith('uploads/') && uri.endsWith('.file')) {
-      const checksum = this.handler.httpRequest.headers['oc-checksum'];
-
-      if (!checksum) {
-        e.error(new Error('No checksum header provided for upload completion'));
-        return;
+  beforeMethodHandler(e, method, uri) {
+    if (method !== 'MOVE') return e.next();
+    const handler = this.handler;
+    const directory = path.dirname(handler.server.tree.getRealPath(uri));
+    const response = handler.httpResponse;
+    withDirectory(directory, async () => {
+      if (uri.endsWith('/.file')) {
+        const checksum = handler.httpRequest.headers['oc-checksum'];
+        if (!checksum || !checksum.startsWith('SHA1:')) throw new BadRequest('Expected a SHA1 upload checksum');
+        const node = await promisify(handler.getNodeForPath).call(handler, uri);
+        const hash = createHash('sha1');
+        for await (const bytes of Fs.createReadStream(node.path)) hash.update(bytes);
+        if (checksum !== 'SHA1:' + hash.digest('hex')) throw new BadRequest('Upload checksum mismatch');
       }
-
-      const [checksumType, hash] = checksum.split(':');
-
-      const computed = await this.getChecksum(checksumType, uri);
-      if (computed !== hash) {
-        e.error(new Error(`File checksum mismatch: ${hash} !== ${computed}`));
-        return;
+      if (response.destroyed) return;
+      const state = { response, publication: null };
+      const closed = Promise.withResolvers();
+      response.once('close', closed.resolve);
+      response.once('finish', closed.resolve);
+      try {
+        moveRequest.run(state, () => e.next());
+        await closed.promise;
+        // A disconnect can precede the rename or metadata write finishing.
+        await state.publication;
+      } finally {
+        response.removeListener('close', closed.resolve);
+        response.removeListener('finish', closed.resolve);
       }
-    }
-
-    e.next();
-  },
-
-  getChecksum: async function (type, path) {
-    if (type !== 'SHA1') {
-      throw new Error(`Unknown hash type: ${type}`);
-    }
-
-    return new Promise((resolve, reject) => {
-      this.handler.getNodeForPath(path, (err, node) => {
-        if (err) {
-          return reject(err);
-        }
-
-        var shasum = Crypto.createHash(type.toLowerCase());
-        const file = Fs.createReadStream(node.path);
-
-        file.on('data', (chunk) => shasum.update(chunk));
-        file.on('error', reject);
-        file.on('end', function () {
-          resolve(shasum.digest('hex'));
-        });
-      });
+    }).catch(err => {
+      if (!response.destroyed && !response.writableEnded) e.error(err);
     });
   },
 

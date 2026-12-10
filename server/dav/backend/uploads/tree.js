@@ -1,6 +1,7 @@
 'use strict';
 
 const Fs = require('fs');
+const { moveRequest } = require('./session');
 const Path = require('path');
 const { promisify } = require('util');
 const Tree = require('../tree');
@@ -11,6 +12,12 @@ const apiWs = require('../../../api-ws');
 
 module.exports = Tree.extend({
   directoryType: require('./directory'),
+  fileType: Tree.fileType.extend({
+    putStream(handler, encoding, callback) {
+      const parent = this.tree.createNode(Path.dirname(this.path), true);
+      parent.createFileStream(handler, Path.basename(this.path), encoding, callback);
+    },
+  }),
 
   getNodeForPath(path, callback) {
     if (path === 'dav' || path.startsWith('dav/')) {
@@ -36,6 +43,9 @@ module.exports = Tree.extend({
       await promisify(target.putResourceData).call(target, data);
       apiWs.notify(Path.posix.dirname('/' + destination.slice(4)));
     };
-    publish().then(() => callback(null, from, to), callback);
+    const state = moveRequest.getStore();
+    if (!state || state.response.destroyed) return callback(new Exc.Conflict('Upload MOVE interrupted'));
+    state.publication = publish();
+    state.publication.then(() => callback(null, from, to), callback);
   },
 });
