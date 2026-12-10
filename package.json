@@ -42,7 +42,7 @@
     "fs-extra": "^11.4.1",
     "image-size": "^2.3.0",
     "imagemagick-stream": "^4.1.1",
-    "jsDAV": "https://github.com/mnutt/jsDAV.git#5dc07f7f47134bf51469306aa0af283e5e438590",
+    "jsDAV": "https://github.com/mnutt/jsDAV.git#0018e89ee2619365409f6888b7f189b2d4164485",
     "morgan": "^1.12.1",
     "multiparty": "^4.3.1",
     "sharp": "^0.35.6",
