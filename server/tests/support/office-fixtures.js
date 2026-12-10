@@ -1,4 +1,4 @@
-const archiver = require('archiver');
+const { ZipArchive } = require('archiver');
 
 const namespaces = {
   w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
@@ -80,7 +80,7 @@ async function officeFixture(kind, text = 'Selectable preview text', { spreadshe
   files['_rels/.rels'] = relationships([['rId1', 'officeDocument', main]]);
   files['[Content_Types].xml'] =
     `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${types.join('')}</Types>`;
-  const archive = archiver('zip');
+  const archive = new ZipArchive();
   const chunks = [];
   const complete = new Promise((resolve, reject) => {
     archive.on('data', (chunk) => chunks.push(chunk));
