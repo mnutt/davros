@@ -6,7 +6,7 @@ const jsDAV = require('jsDAV/lib/jsdav');
 const Tree = require('./backend/tree');
 const UploadTree = require('./backend/uploads/tree');
 const jsDAV_Locks_Plugin = require('jsDAV/lib/DAV/plugins/locks');
-const jsDAV_Locks_Backend_FS = require('jsDAV/lib/DAV/plugins/locks/fs');
+const privateLocks = require('./locks');
 
 //jsDAV.debugMode = true
 
@@ -99,7 +99,7 @@ exports.server = function (root) {
     tree: tree,
     tmpDir: tempDir,
     sandboxed: true,
-    locksBackend: jsDAV_Locks_Backend_FS.new(root),
+    locksBackend: privateLocks(root, root, 'files'),
     plugins: {
       'log-errors': require('./errors'),
       'ws-notify': require('./notify'),
@@ -121,7 +121,7 @@ exports.server = function (root) {
     tree: uploadTree,
     tmpDir: tempDir,
     sandboxed: true,
-    locksBackend: jsDAV_Locks_Backend_FS.new(tempDir),
+    locksBackend: privateLocks(root, tempDir, 'uploads'),
     plugins: {
       'log-errors': require('./errors'),
       locks: jsDAV_Locks_Plugin,
@@ -130,7 +130,7 @@ exports.server = function (root) {
       'setup-upload': require('./backend/uploads/setup-upload'),
     },
   });
-  uploadTree.setSandbox(uploadTree.basePath);
+  uploadTree.setSandbox(uploadTree.getRealPath('uploads'));
 
   server.baseUri = exports.base + '/';
 

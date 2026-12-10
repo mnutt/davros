@@ -26,6 +26,7 @@ if (!skipDistCheck) {
 
 if (process.argv.includes('--grain-start')) {
   require('./server/dav/backend/owncloud-chunks').removeAbandonedSessions(process.env.TEMP_STORAGE_PATH);
+  require('./server/dav/locks').clearAbandonedGuards(process.env.STORAGE_PATH);
 }
 
 api(app, { httpServer: server });
