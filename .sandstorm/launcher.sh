@@ -11,4 +11,4 @@ mkdir -p "$STORAGE_PATH"
 mkdir -p $CONFIG_PATH
 mkdir -p $TEMP_STORAGE_PATH
 
-/usr/bin/node --trace-deprecation output/app.js
+/usr/bin/node --trace-deprecation output/app.js --grain-start
