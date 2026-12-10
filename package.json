@@ -31,7 +31,7 @@
   "dependencies": {
     "archiver": "^5.3.0",
     "async": "^3.2.1",
-    "asyncjs": "https://github.com/mnutt/async.js.git#ad52b322176a88ef55c76052a9b3a8aa8bd6e083",
+    "asyncjs": "https://github.com/mnutt/async.js.git#28ddb08692b23b9e11f0e0e73cc99b3185306cdc",
     "cache-require-paths": "0.3.0",
     "child-process-promise": "^2.2.1",
     "compression": "^1.8.1",

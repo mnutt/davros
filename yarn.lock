@@ -3697,6 +3697,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"asyncjs@https://github.com/mnutt/async.js.git#28ddb08692b23b9e11f0e0e73cc99b3185306cdc":
+  version: 0.0.10
+  resolution: "asyncjs@https://github.com/mnutt/async.js.git#commit=28ddb08692b23b9e11f0e0e73cc99b3185306cdc"
+  checksum: 10/edc1afb986df03fb14219a97780e3c9a61ddd4d87db2b33cf47b5b6e366801edd247b4bf97108b4f23c4b5ffa7be45388e81b361a3ccbfa47abc70fae69439f6
+  languageName: node
+  linkType: hard
+
 "asyncjs@https://github.com/mnutt/async.js.git#ad52b322176a88ef55c76052a9b3a8aa8bd6e083":
   version: 0.0.13
   resolution: "asyncjs@https://github.com/mnutt/async.js.git#commit=ad52b322176a88ef55c76052a9b3a8aa8bd6e083"
@@ -5378,7 +5385,7 @@ __metadata:
     "@tailwindcss/forms": "npm:^0.5.10"
     archiver: "npm:^5.3.0"
     async: "npm:^3.2.1"
-    asyncjs: "https://github.com/mnutt/async.js.git#ad52b322176a88ef55c76052a9b3a8aa8bd6e083"
+    asyncjs: "https://github.com/mnutt/async.js.git#28ddb08692b23b9e11f0e0e73cc99b3185306cdc"
     autoprefixer: "npm:^10.4.21"
     babel-plugin-ember-template-compilation: "npm:^3.1.0"
     broccoli-plugin: "npm:^4.0.7"
