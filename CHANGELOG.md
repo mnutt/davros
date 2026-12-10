@@ -1,3 +1,9 @@
+# 0.33.7
+
+- Preserve active WebDAV locks during upgrade and keep their records outside shared folders.
+- Improve WebDAV upload retries and protect existing files when a replacement fails. An interrupted legacy ownCloud transfer must restart from chunk zero. Retrying an existing Nextcloud chunk from an older grain requires its original offset.
+- Hide symbolic links and private upload staging paths from WebDAV listings and direct requests.
+
 # 0.33.6
 
 - Start new grains empty, with an illustrated welcome prompt and an optional "seed some demo files" link
