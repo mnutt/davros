@@ -1,3 +1,4 @@
+const { ZipArchive } = require('archiver');
 var fs = require('fs');
 var path = require('path');
 
@@ -50,7 +51,7 @@ module.exports = function (root) {
     fullPath = resolvedPath;
 
     function respondArchive() {
-      var archive = require('archiver').create('zip', {
+      var archive = new ZipArchive({
         statConcurrency: 1,
       });
       archive.on('error', errorHandler(res));

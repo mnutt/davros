@@ -1,7 +1,7 @@
 'use strict';
 
 var Fs = require('fs');
-var sizeOf = require('image-size');
+const { imageSizeFromFile } = require('image-size/fromFile');
 
 var jsDAV_FSExt_File = require('jsDAV/lib/DAV/backends/fsext/file');
 var Etag = require('./etag');
@@ -10,13 +10,10 @@ var PropHandlers = require('./prop-handlers');
 module.exports = jsDAV_FSExt_File.extend(Etag, PropHandlers, {
   propHandlers: {
     "{DAV:}getdimensions": function(prop, next) {
-      sizeOf(this.path, (err, dimensions) => {
-        if (err) {
-          next();
-        } else {
-          next(null, JSON.stringify([dimensions.width, dimensions.height]));
-        }
-      });
+      imageSizeFromFile(this.path).then(
+        dimensions => next(null, JSON.stringify([dimensions.width, dimensions.height])),
+        () => next()
+      );
     },
     "{http://owncloud.org/ns}id": function(prop, next) {
       return Fs.stat(this.path, function(err, stat) {

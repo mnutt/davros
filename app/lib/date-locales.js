@@ -1,4 +1,4 @@
-import locale from 'date-fns/locale/en-US'
+import { enUS as locale } from 'date-fns/locale/en-US'
 
 const formatDistanceLocaleShort = {
   lessThanXSeconds: 'now',
