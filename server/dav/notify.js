@@ -21,6 +21,7 @@ module.exports = jsDAV_ServerPlugin.extend({
   },
 
   notifyDirectory: function (uri, alternateUri) {
+    if (this.handler.chunkPending) return;
     var target = typeof uri === 'string' ? uri : alternateUri;
     if (typeof target !== 'string') {
       return;

@@ -24,6 +24,10 @@ if (!skipDistCheck) {
   app.use(express.static('dist'));
 }
 
+if (process.argv.includes('--grain-start')) {
+  require('./server/dav/backend/owncloud-chunks').removeAbandonedSessions(process.env.TEMP_STORAGE_PATH);
+}
+
 api(app, { httpServer: server });
 
 if (!skipDistCheck) {
