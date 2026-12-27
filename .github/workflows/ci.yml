@@ -2,9 +2,6 @@ name: CI
 
 on: [push, pull_request]
 
-env:
-  NODE_VERSION: '24.22.1'
-
 jobs:
   lint:
     name: Lint
@@ -12,13 +9,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install Node
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '${{ env.NODE_VERSION }}'
+          node-version-file: package.json
           cache: yarn
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Install and enable Corepack
+        run: npm install --global corepack && corepack enable
       - name: Install Dependencies
         run: yarn install --immutable
       - name: Lint
@@ -33,14 +30,14 @@ jobs:
       - name: Check out a copy of the repo
         uses: actions/checkout@v4
 
-      - name: Use Node.js ${{ env.NODE_VERSION }}
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: package.json
           cache: yarn
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Install and enable Corepack
+        run: npm install --global corepack && corepack enable
 
       - name: Install dependencies
         run: yarn install --immutable
@@ -60,14 +57,14 @@ jobs:
       - name: Check out a copy of the repo
         uses: actions/checkout@v4
 
-      - name: Use Node.js ${{ env.NODE_VERSION }}
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: package.json
           cache: yarn
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Install and enable Corepack
+        run: npm install --global corepack && corepack enable
 
       - name: Install dependencies
         run: yarn install --immutable

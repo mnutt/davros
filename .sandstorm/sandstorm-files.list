@@ -283,6 +283,8 @@ usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache
 usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
 usr/lib/x86_64-linux-gnu/libacl.so.1
 usr/lib/x86_64-linux-gnu/libacl.so.1.1.2302
+usr/lib/x86_64-linux-gnu/libatomic.so.1
+usr/lib/x86_64-linux-gnu/libatomic.so.1.2.0
 usr/lib/x86_64-linux-gnu/libattr.so.1
 usr/lib/x86_64-linux-gnu/libattr.so.1.1.2502
 usr/lib/x86_64-linux-gnu/libblkid.so.1

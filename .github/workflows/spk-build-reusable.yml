@@ -37,14 +37,14 @@ jobs:
         if: github.event_name != 'pull_request_target'
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 24
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.22.1"
+          node-version-file: package.json
           cache: yarn
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Install and enable Corepack
+        run: npm install --global corepack && corepack enable
 
       - name: Install dependencies
         run: yarn install --immutable
